@@ -11,11 +11,19 @@ const employeeRepo = {
     return response.json();
   },
 
-  async createEmployee(firstName: string, lastName: string, departmentName: string): Promise<Employee> {
+  async createEmployee(
+    firstName: string,
+    lastName: string,
+    departmentName: string,
+    sessionToken: string
+  ): Promise<Employee> {
     const response = await fetch(`${BASE_URL}/api/v1/employees`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ firstName, lastName, departmentName })
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionToken}`,
+      },
+      body: JSON.stringify({ firstName, lastName, departmentName }),
     });
 
     if (!response.ok) {
@@ -24,7 +32,7 @@ const employeeRepo = {
     }
 
     return response.json();
-  }
+  },
 };
 
 export default employeeRepo;

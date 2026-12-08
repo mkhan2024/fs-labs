@@ -11,3 +11,11 @@ nav a {
 nav a.active {
     font-weight: bold;
 }
+
+.nav-auth {
+  margin-left: auto;
+}
+
+.nav-auth button {
+  cursor: pointer;
+}

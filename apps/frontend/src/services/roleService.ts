@@ -14,16 +14,26 @@ const roleService = {
     return roleRepo.getRoles();
   },
 
-  async tryCreateRole(firstName: string, lastName: string, roleTitle: string): Promise<CreateRoleResult> {
+  async tryCreateRole(
+    firstName: string,
+    lastName: string,
+    roleTitle: string,
+    sessionToken: string
+  ): Promise<CreateRoleResult> {
     try {
-      const role = await roleRepo.createRole(firstName, lastName, roleTitle);
+      const role = await roleRepo.createRole(
+        firstName,
+        lastName,
+        roleTitle,
+        sessionToken
+      );
       const roles = await roleRepo.getRoles();
       return {
         ok: true,
         role,
         roles,
         firstNameMessages: [],
-        extraMessages: []
+        extraMessages: [],
       };
     } catch (error: any) {
       const roles = await roleRepo.getRoles();
@@ -31,10 +41,10 @@ const roleService = {
         ok: false,
         roles,
         firstNameMessages: error.firstNameMessages || [],
-        extraMessages: error.extraMessages || ["Failed to create role"]
+        extraMessages: error.extraMessages || ["Failed to create role"],
       };
     }
-  }
+  },
 };
 
 export default roleService;

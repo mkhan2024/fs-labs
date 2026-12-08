@@ -11,11 +11,19 @@ const roleRepo = {
     return response.json();
   },
 
-  async createRole(firstName: string, lastName: string, roleTitle: string): Promise<Role> {
+  async createRole(
+    firstName: string,
+    lastName: string,
+    roleTitle: string,
+    sessionToken: string
+  ): Promise<Role> {
     const response = await fetch(`${BASE_URL}/api/v1/roles`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ firstName, lastName, roleTitle })
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionToken}`,
+      },
+      body: JSON.stringify({ firstName, lastName, roleTitle }),
     });
 
     if (!response.ok) {
@@ -24,7 +32,7 @@ const roleRepo = {
     }
 
     return response.json();
-  }
+  },
 };
 
 export default roleRepo;

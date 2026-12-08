@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/react";
 import type { FormEvent } from "react";
 import useForm from "../../hooks/useForm";
 import roleService from "../../services/roleService";
@@ -5,16 +6,36 @@ import "./Organization.css";
 
 function RoleForm({ onRoleAdded }: { onRoleAdded: () => void }) {
   const form = useForm();
+  const { getToken } = useAuth();
 
   const onSubmit = async (event: FormEvent) => {
-    const saved = await form.handleSubmit(event, async (firstName, lastName, roleTitle) => {
-      const result = await roleService.tryCreateRole(firstName, lastName, roleTitle);
-      return {
-        ok: result.ok,
-        firstNameMessages: result.firstNameMessages,
-        extraMessages: result.extraMessages
-      };
-    });
+    const saved = await form.handleSubmit(
+      event,
+      async (firstName, lastName, roleTitle) => {
+        const sessionToken = await getToken().catch(() => null);
+
+        if (!sessionToken) {
+          return {
+            ok: false,
+            firstNameMessages: [],
+            extraMessages: ["Please log in to add a role."],
+          };
+        }
+
+        const result = await roleService.tryCreateRole(
+          firstName,
+          lastName,
+          roleTitle,
+          sessionToken
+        );
+
+        return {
+          ok: result.ok,
+          firstNameMessages: result.firstNameMessages,
+          extraMessages: result.extraMessages,
+        };
+      }
+    );
 
     if (saved) {
       onRoleAdded();
@@ -34,7 +55,9 @@ function RoleForm({ onRoleAdded }: { onRoleAdded: () => void }) {
         />
       </label>
       {form.firstName.messages.map((message) => (
-        <p className="error" key={message}>{message}</p>
+        <p className="error" key={message}>
+          {message}
+        </p>
       ))}
 
       <label>
@@ -46,11 +69,13 @@ function RoleForm({ onRoleAdded }: { onRoleAdded: () => void }) {
         />
       </label>
       {form.lastName.messages.map((message) => (
-        <p className="error" key={message}>{message}</p>
+        <p className="error" key={message}>
+          {message}
+        </p>
       ))}
 
       <label>
-        Role
+        Role Title
         <input
           type="text"
           value={form.extra.value}
@@ -58,7 +83,9 @@ function RoleForm({ onRoleAdded }: { onRoleAdded: () => void }) {
         />
       </label>
       {form.extra.messages.map((message) => (
-        <p className="error" key={message}>{message}</p>
+        <p className="error" key={message}>
+          {message}
+        </p>
       ))}
 
       <button type="submit">Add Role</button>

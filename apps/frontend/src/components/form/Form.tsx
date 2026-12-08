@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/react";
 import type { FormEvent } from "react";
 import type { Department } from "../../types";
 import useForm from "../../hooks/useForm";
@@ -6,22 +7,42 @@ import "./Form.css";
 
 function Form({
   departments,
-  onEmployeeAdded
+  onEmployeeAdded,
 }: {
   departments: Department[];
   onEmployeeAdded: () => void;
 }) {
   const form = useForm();
+  const { getToken } = useAuth();
 
   const onSubmit = async (event: FormEvent) => {
-    const saved = await form.handleSubmit(event, async (firstName, lastName, departmentName) => {
-      const result = await employeeService.tryCreateEmployee(firstName, lastName, departmentName);
-      return {
-        ok: result.ok,
-        firstNameMessages: result.firstNameMessages,
-        extraMessages: result.departmentMessages
-      };
-    });
+    const saved = await form.handleSubmit(
+      event,
+      async (firstName, lastName, departmentName) => {
+        const sessionToken = await getToken().catch(() => null);
+
+        if (!sessionToken) {
+          return {
+            ok: false,
+            firstNameMessages: [],
+            extraMessages: ["Please log in to add an employee."],
+          };
+        }
+
+        const result = await employeeService.tryCreateEmployee(
+          firstName,
+          lastName,
+          departmentName,
+          sessionToken
+        );
+
+        return {
+          ok: result.ok,
+          firstNameMessages: result.firstNameMessages,
+          extraMessages: result.departmentMessages,
+        };
+      }
+    );
 
     if (saved) {
       onEmployeeAdded();
@@ -41,7 +62,9 @@ function Form({
         />
       </label>
       {form.firstName.messages.map((message) => (
-        <p className="error" key={message}>{message}</p>
+        <p className="error" key={message}>
+          {message}
+        </p>
       ))}
 
       <label>
@@ -53,7 +76,9 @@ function Form({
         />
       </label>
       {form.lastName.messages.map((message) => (
-        <p className="error" key={message}>{message}</p>
+        <p className="error" key={message}>
+          {message}
+        </p>
       ))}
 
       <label>
@@ -71,7 +96,9 @@ function Form({
         </select>
       </label>
       {form.extra.messages.map((message) => (
-        <p className="error" key={message}>{message}</p>
+        <p className="error" key={message}>
+          {message}
+        </p>
       ))}
 
       <button type="submit">Add Employee</button>

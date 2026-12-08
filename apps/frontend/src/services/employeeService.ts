@@ -14,16 +14,26 @@ const employeeService = {
     return employeeRepo.getDepartments();
   },
 
-  async tryCreateEmployee(firstName: string, lastName: string, departmentName: string): Promise<CreateEmployeeResult> {
+  async tryCreateEmployee(
+    firstName: string,
+    lastName: string,
+    departmentName: string,
+    sessionToken: string
+  ): Promise<CreateEmployeeResult> {
     try {
-      const employee = await employeeRepo.createEmployee(firstName, lastName, departmentName);
+      const employee = await employeeRepo.createEmployee(
+        firstName,
+        lastName,
+        departmentName,
+        sessionToken
+      );
       const departments = await employeeRepo.getDepartments();
       return {
         ok: true,
         employee,
         departments,
         firstNameMessages: [],
-        departmentMessages: []
+        departmentMessages: [],
       };
     } catch (error: any) {
       const departments = await employeeRepo.getDepartments();
@@ -31,10 +41,10 @@ const employeeService = {
         ok: false,
         departments,
         firstNameMessages: error.firstNameMessages || [],
-        departmentMessages: error.departmentMessages || ["Failed to create employee"]
+        departmentMessages: error.departmentMessages || ["Failed to create employee"],
       };
     }
-  }
+  },
 };
 
 export default employeeService;

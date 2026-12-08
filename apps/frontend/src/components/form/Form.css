@@ -20,3 +20,22 @@
 .error {
     color: red;
 }
+
+.sign-in-prompt {
+  max-width: 75%;
+  margin: 1em auto;
+  padding: 1em;
+  background-color: lightgray;
+  border: 1px solid #aaa;
+  text-align: center;
+}
+
+.sign-in-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0645ad;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

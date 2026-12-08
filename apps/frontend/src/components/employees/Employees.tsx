@@ -1,5 +1,7 @@
 import Directory from "../directory/Directory";
 import Form from "../form/Form";
+import SignInPrompt from "../form/SignInPrompt";
+import { Show } from "@clerk/react";
 import type { Department } from "../../types";
 
 function Employees({
@@ -12,7 +14,17 @@ function Employees({
     return (
         <>
             <Directory departments={departments} />
-            <Form departments={departments} onEmployeeAdded={onEmployeeAdded} />
+
+            <Show when="signed-in">
+                <Form
+                    departments={departments}
+                    onEmployeeAdded={onEmployeeAdded}
+                />
+            </Show>
+
+            <Show when="signed-out">
+                <SignInPrompt />
+            </Show>
         </>
     );
 }
